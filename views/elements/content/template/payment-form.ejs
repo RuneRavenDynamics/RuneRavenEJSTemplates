@@ -10,9 +10,13 @@
 <section id="<%= elementId %>" style="<%= element?.formatted?.styles || "" %>" class="vw-100 mb-2 <%= element?.formatted?.classes || "" %>" <%= typeof scrollElement !== 'undefined' && scrollElement ? 'data-scroll-section' : '' %>>
 
     <% if (element.template.options?.provider?.type === 'stripeaccount') { %> 
-        <%- include('../../finance/stripePayment') %>
+        <%- include('../../finance/stripePayment', {
+            context: element.template.options
+        }) %>
     <% } else if (element.template.options?.provider?.type === 'squareaccount') { %> 
-        <%- include('../../finance/squarePayment') %>
+        <%- include('../../finance/squarePayment', {
+            context: element.template.options
+        }) %>
     <% } %>
 
 </section>

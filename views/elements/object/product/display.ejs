@@ -1,0 +1,223 @@
+
+
+
+
+
+
+
+
+
+<style>
+
+    #business-product-section {
+      margin-top: 5%;
+    }
+
+    .swiper-media-cube {
+        width: 100%;
+        height: 100%;
+    }
+
+    .swiper-media-cube .swiper-slide {
+        overflow: hidden;
+    }
+
+    .swiper-media-cube .swiper-slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;       /* Scale the image to fill the container and crop if necessary */
+        object-position: center; /* Keep the image centered */
+    }
+
+    .swiper-button-next,
+    .swiper-button-prev {
+        color: #007bff;
+    }
+
+    .swiper-pagination-bullet-active {
+        background: #007bff;
+    }
+
+    .fact-chip {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-primary);
+  }
+  .fact-chip i { font-size: 1rem; color: var(--bs-primary); }
+
+  .rr-element-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.5rem;
+  }
+
+  .rr-element {
+      flex: 0 0 var(--rr-element-width);
+      width: var(--rr-element-width);
+      max-width: 100%;
+  }
+
+  /* Phone/tablet: every configured element becomes its own full-width row */
+  @media (max-width: 767.98px) {
+      .rr-element {
+          flex-basis: 100%;
+          width: 100%;
+          max-width: 100%;
+      }
+  }
+
+</style>
+
+
+
+<% if (object && object.info) { %>
+
+  <%
+  function buildElement(c) {
+  %>
+
+    <%
+        const styles = c?.styles || [];
+
+        const widthStyle = styles.find(style => style?.type === "width");
+        const width = widthStyle?.value || "100%";
+
+        const otherStyles = styles.filter(
+            style => style?.type !== "width"
+        );
+
+        c.formatted = formatElementStyles(otherStyles);
+
+        c.formatted.styles = `--rr-element-width: ${width}; ${c.formatted.styles}`;
+    %>
+
+    <% if (c?.type === 'title') { %> 
+        <div style="<%= c?.formatted?.styles || "" %>" class="rr-element <%= c?.formatted?.classes || "" %>">
+          <h2 class="mb-3"><%= object.info.name %></h2>
+        </div>
+    <% } else if (c?.type === 'description') { %> 
+        <div style="<%= c?.formatted?.styles || "" %>" class="rr-element <%= c?.formatted?.classes || "" %>">
+          <p><%= object.info.description %></p>
+        </div>
+    <% } else if (c?.type === 'long_description') { %> 
+        <div style="<%= c?.formatted?.styles || "" %>" class="rr-element <%= c?.formatted?.classes || "" %>">
+          <p><%= object.info.long_description %></p>
+        </div>
+    <% } else if (c?.type === 'quick_facts') { %> 
+        <div style="<%= c?.formatted?.styles || "" %>" class="rr-element <%= c?.formatted?.classes || "" %>">
+            <% const quickFacts = [
+                { icon: 'fa-solid fa-layer-group', label: 'Type',     value: object.info.product_settings?.type ? formatHeading(object.info.product_settings.type) : null },
+                { icon: 'fa-solid fa-tag',      label: 'Base price',  value: formatMoney(object.info.product_settings.pricing.amount, object.info.product_settings.pricing.currency) },
+                { icon: 'fa-regular fa-clock',  label: 'Duration',    value: formatDuration(object.info.product_settings.schedule.duration.period, object.info.product_settings.schedule.duration.period_type) },
+                { icon: 'fa-solid fa-rotate',   label: 'Frequency',     value: formatCadence(object.info.product_settings.schedule.recurrence) }
+              ].filter(x => x.value); %>
+
+              <% if (c?.enabled && quickFacts.length) { %>
+                <div class="card shadow-sm border-0 mt-3" aria-label="Product quick facts">
+                  <div class="card-body py-3">
+                    <div class="d-flex flex-wrap justify-content-start gap-2">
+                      <% quickFacts.forEach(f => { %>
+                        <div class="fact-chip d-inline-flex align-items-center gap-2 px-3 py-2 rounded">
+                          <i class="<%= f.icon %>"></i>
+                          <div class="d-flex flex-column gap-2 lh-1">
+                            <small class="text-muted"><%= f.label %></small>
+                            <strong><%= f.value %></strong>
+                          </div>
+                        </div>
+                      <% }) %>
+                    </div>
+                  </div>
+                </div>
+              <% } %>
+        </div>
+    <% } else if (c?.type === 'call_to_action') { %> 
+        <%- include('../../display/callToAction', { 
+            context: c
+        }) %>
+    <% } else if (c?.type === 'media') { %>
+
+          <div style="<%= c?.formatted?.styles || "" %>" class="rr-element mb-4 vh-50 <%= c?.formatted?.classes || "" %>">
+            <!-- Media / Slider -->
+            <div class="rounded shadow w-100 h-100">
+              <% 
+                  let slideshowOptions = {
+                      id: `${object.info.uoid}-slideshow`,
+                      type: "swiper-media-cube",
+                      slides: object.media.files,
+                      options: {
+                          navigation: true,
+                          pagination: true,
+                          thumbnails: true
+                      }
+                  };
+              %>
+              <%- include('../../media/slideshow', { slideshow: slideshowOptions }) %>
+            </div>
+          </div>
+
+    <% } else if (c?.type === 'subscription_plans') { %>
+
+        <% if (Object.keys(object?.objects?.subscriptionPlan || {}).length) { 
+          let plans = Object.values(object.objects.subscriptionPlan);
+          %>
+          <%- include('../subscriptionplan/list', { 
+            objects: {
+              title: "Subscription Plans",
+              objects: plans,
+            }
+          }) %>
+          
+        <% } %>
+
+    <% } else if (c?.type === 'schedule') { %>
+
+        <div style="<%= c?.formatted?.styles || "" %>" class="rr-element <%= c?.formatted?.classes || "" %>">
+            <% if (object.info.product_settings.schedule.recurrence.recurring && object.info.product_settings.schedule.recurrence.options) { %>
+            <%- include('../../property/schedule', { 
+                content: {
+                schedule: object.info.product_settings.schedule,
+                title: `Schedules`
+                }
+            }) %>
+            <% } %>
+        </div>
+    
+    <% } else if (c?.type === 'details') { %>
+  
+        <div style="<%= c?.formatted?.styles || "" %>" class="rr-element <%= c?.formatted?.classes || "" %>">
+            <% if (object.info.details) { %>
+                <%- include('../../property/features', { 
+                    content: {
+                    id: `${object.info.uoid}-features`,
+                    type: c?.options?.type || "accordion",
+                    title: c?.options?.title || "Features",
+                    items: Object.values(object.info?.details || {})
+                    }
+                }) %>
+            <% } %>
+        </div>
+
+    <% } else if (c?.type === 'container') { %>
+          <div style="<%= c?.formatted?.styles || "" %>" class="rr-element <%= c?.formatted?.classes || "" %>">
+                <% for (const sc of c?.options?.content || []) { %>
+                      <% buildElement(sc); %>
+                <% } %>
+            </div>
+    <% } %>
+
+  <% } %>
+
+    <section class="container mb-5">
+        
+        <div class="rr-element-container">
+            <% for (const c of element?.object?.options?.content || []) { %>
+                <% buildElement(c); %>
+            <% } %>
+        </div>
+          
+    </section>
+
+<% } else { %>
+    <p>Product not found.</p>
+<% } %>
+    

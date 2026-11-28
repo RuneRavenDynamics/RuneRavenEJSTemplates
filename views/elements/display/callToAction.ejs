@@ -109,32 +109,135 @@
 
     <% if (context?.options?.payment?.enabled) { %>
         <% if (divide) { %>
-        <%- include('../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
+            <%- include('../../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
         <% } %>
+
+        <div class="checkout-element">
+
+            <% if (context?.options?.payment?.provider?.type === 'stripeaccount') { %> 
+                <%- include('../../finance/stripePayment', {
+                    context: context.options.payment
+                }) %>
+            <% } else if (context?.options?.payment?.provider?.type === 'squareaccount') { %> 
+                <%- include('../../finance/squarePayment', {
+                    context: context.options.payment
+                }) %>
+            <% } %>
+
+        </div>
 
         <% divide = true; %>
     <% } %>
 
     <% if (context?.options?.contact?.enabled) { %>
         <% if (divide) { %>
-            <%- include('../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
+            <%- include('../../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
         <% } %>
 
         <%
-            const cta = context?.options.contact;
+            const contact = context.options.contact;
+        %>
+        <div class="d-flex flex-column align-items-center justify-content-center gap-2">
+            <h3 class="mb-4">Get in touch</h3>
+
+            <!-- Phone -->
+            <div class="contact-item">
+                <div class="contact-icon">
+                    <i class="fas fa-phone"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0">Phone</h6>
+                    <% if (contact?.phone) { %>
+                    <p class="mb-0"><a href="tel:<%= contact.phone %>" class="text-white text-decoration-none">
+                        <%= contact.phone %>
+                    </a></p>
+                    <% } else { %>
+                    <p class="mb-0">Phone not available.</p>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="contact-item">
+                <div class="contact-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0">Email</h6>
+                    <% if (contact?.email) { %>
+                    <p class="mb-0"><a href="mailto:<%= contact.email %>" class="text-white text-decoration-none">
+                        <%= contact.email %>
+                    </a></p>
+                    <% } else { %>
+                    <p class="mb-0">Email not available.</p>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Address -->
+            <div class="contact-item">
+                <div class="contact-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0">Address</h6>
+                    <% if (contact?.address) { %>
+                    <p class="mb-0">
+                        <%= `${contact.address.line1}, ${contact.address?.line2 || ''}` %>, 
+                        <%= contact.address.city %>, 
+                        <%= contact.address.state %> 
+                        <%= contact.address.postal_code %><br>
+                        <%= contact.address.country %>
+                    </p>
+                    <% } else { %>
+                    <p class="mb-0">Address not available.</p>
+                    <% } %>
+                </div>
+            </div>
+            
+            <!-- Map Container -->
+            <div class="map-container my-4">
+                <% if (contact?.address) { 
+                        // Generate a dynamic Google Maps embed using the address details
+                        const addrParts = [];
+                        if (contact.address.line1) addrParts.push(`${contact.address.line1}, ${contact.address?.line2 || ''}`);
+                        if (contact.address.city) addrParts.push(contact.address.city);
+                        if (contact.address.state) addrParts.push(contact.address.state);
+                        if (contact.address.postal_code) addrParts.push(contact.address.postal_code);
+                        if (contact.address.country) addrParts.push(contact.address.country);
+                        const query = encodeURIComponent(addrParts.join(' '));
+                        const googleMapEmbed = `<iframe src="https://www.google.com/maps/embed/v1/place?key=${keys.google}&q=${query}" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"></iframe>`;
+                %>
+                    <%- googleMapEmbed %>
+                <% } else { %>
+                    <img src="/api/placeholder/800/200" alt="Map" style="width: 100%; height: 100%; object-fit: cover;">
+                <% } %>
+            </div>
+        </div>
+
+        <% divide = true; %>
+    <% } %>
+
+    <% if (context?.options?.link?.enabled) { %>
+        <% if (divide) { %>
+        <%- include('../../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
+        <% } %>
+
+        <div class="mt-3 d-flex align-items-center justify-content-center">
+        <%
+            const cta = context.options.link;
             cta.text = cta?.text || object?.info?.data?.cta?.text || null;
             cta.url = cta?.url || object?.info?.data?.cta?.url || null;
             const ctaText = (cta && typeof cta.text === 'string' && cta.text.trim()) ? cta.text.trim() : 'Contact Us';
             const ctaUrl  = (cta && typeof cta.url  === 'string' && cta.url.trim())  ? cta.url.trim()  : '/contact';
             const isExternal = /^https?:\/\//i.test(ctaUrl);
         %>
-        <div class="mt-3 d-flex align-items-center justify-content-center">
-            <a
-                href="<%= ctaUrl %>"
-                class="btn btn-primary btn-lg"
-                <% if (isExternal) { %> target="_blank" rel="noopener noreferrer" <% } %>>
-                <i class="fa-solid fa-paper-plane me-2"></i><%= ctaText %>
-            </a>
+        <a
+            href="<%= ctaUrl %>"
+            class="btn btn-primary btn-lg"
+            <% if (isExternal) { %> target="_blank" rel="noopener noreferrer" <% } %>>
+            <i class="fa-solid fa-paper-plane me-2"></i><%= ctaText %>
+        </a>
         </div>
 
         <% divide = true; %>

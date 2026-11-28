@@ -58,126 +58,139 @@
   function buildItems(items) {
 %>
 
-    <% items.forEach(function(item) { %>
+    <% if (type === 'list') { %>
 
-        <% if (type === 'columns-icons') { %>
+        <ul>
 
-            <div class="feature col">
-                <div class="feature-icon d-inline-flex align-items-center justify-content-center text-bg-primary bg-gradient fs-2 mb-3">
-                <% if (item.icon) { %>
-                    <i class="<%= item.icon %>" aria-hidden="true"></i>
-                <% } %>
+            <% items.forEach(function(item) { %>
+                <li><p><%= item?.text || item?.message || item?.description || '' %></p></li>
+            <% }); %>
+
+        </ul>
+
+    <% } else { %>
+
+        <% items.forEach(function(item) { %>
+
+            <% if (type === 'columns-icons') { %>
+
+                <div class="feature col">
+                    <div class="feature-icon d-inline-flex align-items-center justify-content-center text-bg-primary bg-gradient fs-2 mb-3">
+                    <% if (item.icon) { %>
+                        <i class="<%= item.icon %>" aria-hidden="true"></i>
+                    <% } %>
+                    </div>
+                    <h3 class="fs-2 text-body-emphasis"><%= item?.title || item?.name || 'Featured title' %></h3>
+                    <p><%= item?.text || item?.message || item?.description || '' %></p>
+                    <% if (item.link) { %>
+                        <a href="<%= item.link?.url || item.link?.href %>" class="icon-link">
+                            <%= item.link?.text || 'Call to action' %>
+                            <i class="<%= item.link?.icon || 'fa-solid fa-chevron-right' %>" aria-hidden="true"></i>
+                        </a>
+                    <% } %>
                 </div>
-                <h3 class="fs-2 text-body-emphasis"><%= item?.title || item?.name || 'Featured title' %></h3>
-                <p><%= item?.text || item?.message || item?.description || '' %></p>
-                <% if (item.link) { %>
-                    <a href="<%= item.link?.url || item.link?.href %>" class="icon-link">
-                        <%= item.link?.text || 'Call to action' %>
-                        <i class="<%= item.link?.icon || 'fa-solid fa-chevron-right' %>" aria-hidden="true"></i>
-                    </a>
-                <% } %>
-            </div>
 
-        <% } else if (type === 'hanging-icons') { %>
+            <% } else if (type === 'hanging-icons') { %>
 
-            <div class="col d-flex align-items-start">
-                <div class="icon-square text-body-emphasis bg-body-secondary d-inline-flex align-items-center justify-content-center fs-4 flex-shrink-0 me-3">
-                <% if (item.icon) { %>
-                    <i class="<%= item.icon %>" aria-hidden="true"></i>
-                <% } %>
-                </div>
-                <div>
-                <h3 class="fs-2 text-body-emphasis"><%= item?.title || item?.name || 'Featured title' %></h3>
-                <p><%= item?.text || item?.message || item?.description || '' %></p>
-                <% if (item?.link) { %>
-                    <a href="<%= item.link?.url || item.link?.href %>" class="<%= item.link?.btnClass || 'btn btn-primary' %>">
-                    <%= item.link?.text || 'Primary button' %>
-                    </a>
-                <% } %>
-                </div>
-            </div>
-
-        <% } else if (type === 'icon-grid') { %>
-
-            <div class="col d-flex align-items-start">
-                <% if (item.icon) { %>
-                <i class="<%= item.icon %> text-body-secondary flex-shrink-0 me-3" aria-hidden="true"></i>
-                <% } %>
-                <div>
-                <h3 class="fw-bold mb-0 fs-4 text-body-emphasis"><%= item?.title || item?.name || 'Featured title' %></h3>
-                <p><%= item?.text || item?.message || item?.description || '' %></p>
-                </div>
-            </div>
-
-        <% } else if (type === 'title-with-features') { %>
-
-            <div class="col d-flex flex-column gap-2">
-                <div class="feature-icon-small d-inline-flex align-items-center justify-content-center text-bg-primary bg-gradient fs-4 rounded-3">
-                <% if (item.icon) { %>
-                    <i class="<%= item.icon %>" aria-hidden="true"></i>
-                <% } %>
-                </div>
-                <h4 class="fw-semibold mb-0 text-body-emphasis"><%= item?.title || item?.name || 'Featured title' %></h4>
-                <p class="text-body-secondary"><%= item?.text || item?.message || item?.description || '' %></p>
-            </div>
-
-        <% } else if (type === 'custom-cards') { %>
-
-            <div class="col">
-
-                <% if (item?.link && item.link?.url) { %>
-                <!-- Make whole card clickable -->
-                <a href="<%= item.link.url %>" class="text-decoration-none text-reset">
-                <% } %>
-
-                <div class="card card-cover h-100 overflow-hidden text-bg-dark rounded-4 shadow-lg"
-                    style="<% if (item.media) { %>
-                        background-image: url('<%= item.media %>');
-                        background-size: cover;
-                        background-position: center;
-                        background-repeat: no-repeat;
-                    <% } %>">
-
-                    <div class="d-flex flex-column h-100 p-5 pb-3 text-shadow-1">
-
-                    <h3 class="pt-5 mt-5 mb-4 display-6 lh-1 fw-bold image-header-text">
-                        <%= item?.title || item?.name || 'Featured title' %>
-                    </h3>
-
-                    <ul class="d-flex list-unstyled mt-auto">
-                        <% if (item?.icon || item?.logo) { %>
-                            <li class="me-auto">
-                                <% if (item?.icon) { %>
-                                    <i class="<%= item.icon %>"></i>
-                                <% } else if (item?.logo) { %>
-                                    <img src="<%= item.logo %>"
-                                        alt="<%= item?.title || item?.name || 'Icon' %>"
-                                        width="32" height="32"
-                                        class="rounded-circle border border-white">
-                                <% } %>
-                            </li>
-                        <% } %>
-
-                        <% if (item?.details && item.details.length > 0) { %>
-                            <% for (let [index, d] of item.details.entries()) { %>
-                                <li class="d-flex align-items-center me-3">
-                                    <i class="<%= d.icon %> <%= (index == (item.details.length - 1)) ? "me-2" : "" %>"></i>
-                                    <small><%= d.text %></small>
-                                </li>
-                            <% } %>
-                        <% } %>
-
+                <div class="col d-flex align-items-start">
+                    <div class="icon-square text-body-emphasis bg-body-secondary d-inline-flex align-items-center justify-content-center fs-4 flex-shrink-0 me-3">
+                    <% if (item.icon) { %>
+                        <i class="<%= item.icon %>" aria-hidden="true"></i>
+                    <% } %>
+                    </div>
+                    <div>
+                    <h3 class="fs-2 text-body-emphasis"><%= item?.title || item?.name || 'Featured title' %></h3>
+                    <p><%= item?.text || item?.message || item?.description || '' %></p>
+                    <% if (item?.link) { %>
+                        <a href="<%= item.link?.url || item.link?.href %>" class="<%= item.link?.btnClass || 'btn btn-primary' %>">
+                        <%= item.link?.text || 'Primary button' %>
+                        </a>
+                    <% } %>
                     </div>
                 </div>
 
-                <% if (item?.link && item.link?.url) { %>
-                </a>
-                <% } %>
+            <% } else if (type === 'icon-grid') { %>
 
-            </div>
+                <div class="col d-flex align-items-start">
+                    <% if (item.icon) { %>
+                    <i class="<%= item.icon %> text-body-secondary flex-shrink-0 me-3" aria-hidden="true"></i>
+                    <% } %>
+                    <div>
+                    <h3 class="fw-bold mb-0 fs-4 text-body-emphasis"><%= item?.title || item?.name || 'Featured title' %></h3>
+                    <p><%= item?.text || item?.message || item?.description || '' %></p>
+                    </div>
+                </div>
 
-        <% } %>
-    <% }); %>
+            <% } else if (type === 'title-with-features') { %>
+
+                <div class="col d-flex flex-column gap-2">
+                    <div class="feature-icon-small d-inline-flex align-items-center justify-content-center text-bg-primary bg-gradient fs-4 rounded-3">
+                    <% if (item.icon) { %>
+                        <i class="<%= item.icon %>" aria-hidden="true"></i>
+                    <% } %>
+                    </div>
+                    <h4 class="fw-semibold mb-0 text-body-emphasis"><%= item?.title || item?.name || 'Featured title' %></h4>
+                    <p class="text-body-secondary"><%= item?.text || item?.message || item?.description || '' %></p>
+                </div>
+
+            <% } else if (type === 'custom-cards') { %>
+
+                <div class="col">
+
+                    <% if (item?.link && item.link?.url) { %>
+                    <!-- Make whole card clickable -->
+                    <a href="<%= item.link.url %>" class="text-decoration-none text-reset">
+                    <% } %>
+
+                    <div class="card card-cover h-100 overflow-hidden text-bg-dark rounded-4 shadow-lg"
+                        style="<% if (item.media) { %>
+                            background-image: url('<%= item.media %>');
+                            background-size: cover;
+                            background-position: center;
+                            background-repeat: no-repeat;
+                        <% } %>">
+
+                        <div class="d-flex flex-column h-100 p-5 pb-3 text-shadow-1">
+
+                        <h3 class="pt-5 mt-5 mb-4 display-6 lh-1 fw-bold image-header-text">
+                            <%= item?.title || item?.name || 'Featured title' %>
+                        </h3>
+
+                        <ul class="d-flex list-unstyled mt-auto">
+                            <% if (item?.icon || item?.logo) { %>
+                                <li class="me-auto">
+                                    <% if (item?.icon) { %>
+                                        <i class="<%= item.icon %>"></i>
+                                    <% } else if (item?.logo) { %>
+                                        <img src="<%= item.logo %>"
+                                            alt="<%= item?.title || item?.name || 'Icon' %>"
+                                            width="32" height="32"
+                                            class="rounded-circle border border-white">
+                                    <% } %>
+                                </li>
+                            <% } %>
+
+                            <% if (item?.details && item.details.length > 0) { %>
+                                <% for (let [index, d] of item.details.entries()) { %>
+                                    <li class="d-flex align-items-center me-3">
+                                        <i class="<%= d.icon %> <%= (index == (item.details.length - 1)) ? "me-2" : "" %>"></i>
+                                        <small><%= d.text %></small>
+                                    </li>
+                                <% } %>
+                            <% } %>
+
+                        </div>
+                    </div>
+
+                    <% if (item?.link && item.link?.url) { %>
+                    </a>
+                    <% } %>
+
+                </div>
+
+            <% } %>
+        <% }); %>
+    <% } %>
 <% } %>
 
 

@@ -91,7 +91,11 @@
         c.formatted.styles = `--rr-element-width: ${width}; ${c.formatted.styles}`;
     %>
 
-    <% if (c?.type === 'description') { %> 
+    <% if (c?.type === 'title') { %> 
+        <div style="<%= c?.formatted?.styles || "" %>" class="rr-element <%= c?.formatted?.classes || "" %>">
+          <h2 class="mb-3"><%= object.info.name %></h2>
+        </div>
+    <% } else if (c?.type === 'description') { %> 
         <div style="<%= c?.formatted?.styles || "" %>" class="rr-element <%= c?.formatted?.classes || "" %>">
           <p><%= object.info.description %></p>
         </div>
@@ -127,141 +131,9 @@
               <% } %>
         </div>
     <% } else if (c?.type === 'call_to_action') { %> 
-        <div style="<%= c?.formatted?.styles || "" %>" class="rr-element d-flex flex-column align-items-center justify-content-evenly <%= c?.formatted?.classes || "" %>">
-          <% if (c?.enabled) { %>
-            <% let divide = false; %>
-
-            <% if (c?.options?.booking?.enabled) { %>
-              <% if (divide) { %>
-                <%- include('../../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
-              <% } %>
-
-              <div id="event-element" class="w-90">
-
-              </div>
-              <script type="module">
-                import { api } from "https://cdn.runeravendynamics.com/clientapi/latest/api.bundle.js";
-
-                await api.initialize();
-                
-                let data = <%- JSON.stringify({ options: c.options.booking }) %>;
-                const eventContainer = document.querySelector("#event-element");
-                const eventPane = document.createElement('div');
-                eventPane.className = "p-4";
-
-                let bookingButton = await api.elements.element({
-                  api: "bootstrap",
-                  element: "accordionitem",
-                  id: "booking-button",
-                  title: `<h3 class="mb-0 fs-6">${data.options?.name || "Schedule Appointment"}</h3>`,
-                  content: eventPane,
-                  parent: eventContainer
-                })
-
-                async function setupEvent() {                    
-
-                  api.tools.LM.load(true, eventPane);
-                  
-                  let eventSettings = data.options;
-
-                  let event = {
-                      info: {
-                          type: "scheduleEvent",
-                          name: eventSettings.name,
-                          description: eventSettings.description,
-                          event_settings: {
-                              type: eventSettings.type
-                          }
-                      }
-                  }
-                  let schedule = await api.graph.get(eventSettings.schedule.id, eventSettings.schedule.type);
-
-                  eventPane.innerHTML = "";
-
-                  let eventOptions = {
-                      id: `event-form-element`,
-                      content: null,
-                      element: "booking",
-                      settings: {
-                          titleSettings: {
-                              show: false
-                          },
-                          contentSettings: {
-                              element: "form"
-                          },
-                          objectSettings: {
-                              business: api.app.data.business,
-                              schedule,
-                              bookingSettings: {
-                                  steps: [
-                                      'event'
-                                  ],
-                                  eventSettings: {
-                                      flow: "steps",
-                                      name: false,
-                                      description: {
-                                          content: eventSettings.description
-                                      },
-                                      customer: true,
-                                      duration: eventSettings?.duration || 60,
-                                      period: eventSettings?.period || null,
-                                  }
-                              }
-                          }
-                      },
-                      inherited: {
-                          object: event
-                      }
-                  }
-                  
-                  let eventElement = await api.elements.runeraven.createElement(eventOptions);
-                  eventPane.appendChild(eventElement);
-                  await api.graph.elements.callDisplayCallbacksWhenConnected(eventElement);
-
-                  api.tools.LM.load(false, eventPane);
-                }
-
-                await setupEvent();
-              </script>
-
-                <% divide = true; %>
-            <% } %>
-
-            <% if (c?.options?.payment?.enabled) { %>
-              <% if (divide) { %>
-                <%- include('../../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
-              <% } %>
-
-              <% divide = true; %>
-            <% } %>
-
-            <% if (c?.options?.contact?.enabled) { %>
-              <% if (divide) { %>
-                <%- include('../../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
-              <% } %>
-
-              <%
-                const cta = c.options.contact;
-                cta.text = cta?.text || object?.info?.data?.cta?.text || null;
-                cta.url = cta?.url || object?.info?.data?.cta?.url || null;
-                const ctaText = (cta && typeof cta.text === 'string' && cta.text.trim()) ? cta.text.trim() : 'Contact Us';
-                const ctaUrl  = (cta && typeof cta.url  === 'string' && cta.url.trim())  ? cta.url.trim()  : '/contact';
-                const isExternal = /^https?:\/\//i.test(ctaUrl);
-              %>
-              <div class="mt-3 d-flex align-items-center justify-content-center">
-                <a
-                  href="<%= ctaUrl %>"
-                  class="btn btn-primary btn-lg"
-                  <% if (isExternal) { %> target="_blank" rel="noopener noreferrer" <% } %>>
-                  <i class="fa-solid fa-paper-plane me-2"></i><%= ctaText %>
-                </a>
-              </div>
-
-              <% divide = true; %>
-            <% } %>
-            
-          <% } %>
-        </div>
+        <%- include('../../display/callToAction', { 
+            context: c
+        }) %>
     <% } else if (c?.type === 'media') { %>
 
           <div style="<%= c?.formatted?.styles || "" %>" class="rr-element mb-4 vh-50 <%= c?.formatted?.classes || "" %>">
@@ -274,7 +146,8 @@
                       slides: object.media.files,
                       options: {
                           navigation: true,
-                          pagination: true
+                          pagination: true,
+                          thumbnails: true
                       }
                   };
               %>
@@ -298,27 +171,31 @@
 
     <% } else if (c?.type === 'schedule') { %>
 
-        <% if (object.info.service_settings.schedule.recurrence.recurring && object.info.service_settings.schedule.recurrence.options) { %>
-          <%- include('../../property/schedule', { 
-            content: {
-              schedule: object.info.service_settings.schedule,
-              title: `Schedules`
-            }
-          }) %>
-        <% } %>
+        <div style="<%= c?.formatted?.styles || "" %>" class="rr-element <%= c?.formatted?.classes || "" %>">
+            <% if (object.info.product_settings.schedule.recurrence.recurring && object.info.product_settings.schedule.recurrence.options) { %>
+            <%- include('../../property/schedule', { 
+                content: {
+                schedule: object.info.product_settings.schedule,
+                title: `Schedules`
+                }
+            }) %>
+            <% } %>
+        </div>
     
     <% } else if (c?.type === 'details') { %>
   
-        <% if (object.info.details) { %>
-          <%- include('../../property/features', { 
-            content: {
-              id: `${object.info.uoid}-features`,
-              type: c?.options?.type || "accordion",
-              title: c?.options?.title || "Details",
-              items: Object.values(object.info?.details || {})
-            }
-          }) %>
-        <% } %>
+        <div style="<%= c?.formatted?.styles || "" %>" class="rr-element <%= c?.formatted?.classes || "" %>">
+            <% if (object.info.details) { %>
+                <%- include('../../property/features', { 
+                    content: {
+                    id: `${object.info.uoid}-features`,
+                    type: c?.options?.type || "accordion",
+                    title: c?.options?.title || "Features",
+                    items: Object.values(object.info?.details || {})
+                    }
+                }) %>
+            <% } %>
+        </div>
 
     <% } else if (c?.type === 'container') { %>
           <div style="<%= c?.formatted?.styles || "" %>" class="rr-element <%= c?.formatted?.classes || "" %>">
@@ -331,12 +208,7 @@
   <% } %>
 
     <section class="container mb-5">
-        <div class="row gy-5 my-5">
-            <div class="col-12">
-                <h2 class="text-center fw-bold"><%= object.info.name %></h2>
-            </div>
-        </div>
-        
+
         <div class="rr-element-container">
             <% for (const c of element?.object?.options?.content || []) { %>
                 <% buildElement(c); %>
