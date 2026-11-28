@@ -172,10 +172,10 @@
     <% } else if (c?.type === 'schedule') { %>
 
         <div style="<%= c?.formatted?.styles || "" %>" class="rr-element <%= c?.formatted?.classes || "" %>">
-            <% if (object.info.product_settings.schedule.recurrence.recurring && object.info.product_settings.schedule.recurrence.options) { %>
+            <% if (object.info.service_settings.schedule.recurrence.recurring && object.info.service_settings.schedule.recurrence.options) { %>
             <%- include('../../property/schedule', { 
                 content: {
-                schedule: object.info.product_settings.schedule,
+                schedule: object.info.service_settings.schedule,
                 title: `Schedules`
                 }
             }) %>
