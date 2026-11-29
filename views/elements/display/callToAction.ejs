@@ -115,11 +115,11 @@
         <div class="checkout-element">
 
             <% if (context?.options?.payment?.provider?.type === 'stripeaccount') { %> 
-                <%- include('../../finance/stripePayment', {
+                <%- include('../finance/stripePayment', {
                     context: context.options.payment
                 }) %>
             <% } else if (context?.options?.payment?.provider?.type === 'squareaccount') { %> 
-                <%- include('../../finance/squarePayment', {
+                <%- include('../finance/squarePayment', {
                     context: context.options.payment
                 }) %>
             <% } %>
