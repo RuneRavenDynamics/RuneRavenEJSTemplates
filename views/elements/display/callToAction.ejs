@@ -109,7 +109,7 @@
 
     <% if (context?.options?.payment?.enabled) { %>
         <% if (divide) { %>
-            <%- include('../../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
+            <%- include('../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
         <% } %>
 
         <div class="checkout-element">
@@ -131,7 +131,7 @@
 
     <% if (context?.options?.contact?.enabled) { %>
         <% if (divide) { %>
-            <%- include('../../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
+            <%- include('../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
         <% } %>
 
         <%
@@ -220,7 +220,7 @@
 
     <% if (context?.options?.link?.enabled) { %>
         <% if (divide) { %>
-        <%- include('../../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
+        <%- include('../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
         <% } %>
 
         <div class="mt-3 d-flex align-items-center justify-content-center">
