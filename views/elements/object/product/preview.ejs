@@ -36,7 +36,7 @@
 </style>
 
 
-<div class="card product-card">
+<div class="card product-card text-black">
     <% if (Object.values(object.media.files)?.[0]?.url) { %>
         <img src="<%= Object.values(object.media.files)[0].url %>" class="card-img" alt="<%= Object.values(object.media.files)[0].description || object.info.name %>">
     <% } else { %>
