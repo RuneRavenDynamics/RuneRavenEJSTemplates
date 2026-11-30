@@ -47,7 +47,7 @@
     <div class="d-flex flex-column p-3">
         <h4 class="card-title fs-6 fw-semibold"><%= object.info.name %></h4>
         <p class="card-text fs-6"><%= object.info.description %></p>
-        <p class="card-text fs-5 text-muted"><%= formatMoney(object.info.product_settings.pricing.amount, object.info.product_settings.pricing.currency) %></p>
+        <p class="card-text fs-6 text-primary fw-semibold"><%= formatMoney(object.info.product_settings.pricing.amount, object.info.product_settings.pricing.currency) %></p>
         <% if (object?.elementId) { %>
             <a href="#<%= object.elementId %>" class="btn btn-primary scroll-link">Learn More..</a>
         <% } else if (object?.endpoint || object?.info?.endpoint) { %>

@@ -114,13 +114,13 @@
 
         <div class="checkout-element">
 
-            <% if (context?.options?.payment?.provider?.type === 'stripeaccount') { %> 
+            <% if (context?.options?.payment?.options?.provider?.type === 'stripeaccount') { %> 
                 <%- include('../finance/stripePayment', {
-                    context: context.options.payment
+                    context: context.options.payment?.options || {}
                 }) %>
-            <% } else if (context?.options?.payment?.provider?.type === 'squareaccount') { %> 
+            <% } else if (context?.options?.payment?.options?.provider?.type === 'squareaccount') { %> 
                 <%- include('../finance/squarePayment', {
-                    context: context.options.payment
+                    context: context.options.payment?.options || {}
                 }) %>
             <% } %>
 
