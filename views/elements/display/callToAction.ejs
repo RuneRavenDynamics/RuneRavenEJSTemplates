@@ -129,6 +129,42 @@
         <% divide = true; %>
     <% } %>
 
+    <% if (context?.options?.checkout?.enabled) { %>
+        <% if (divide) { %>
+            <%- include('../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
+        <% } %>
+
+        <div id="checkout-element">
+
+        </div>
+
+        <script type="module">
+            import { api } from "https://cdn.runeravendynamics.com/clientapi/latest/api.bundle.js";
+
+            await api.initialize();
+
+            let data = <%- JSON.stringify({ options: context.options.checkout }) %>;
+
+            const checkoutContainer = document.querySelector("#checkout-element");
+
+            if (data?.options?.options?.cart) {
+                await api.elements.element({
+                    api: "bootstrap",
+                    element: "button",
+                    parent: checkoutContainer,
+                    type: "button",
+                    className: "btn-primary btn-lg mb-3 me-2",
+                    HTML: `<i class="bi bi-cart-plus"></i> Add to Cart`,
+                    callback: async (ps) => {
+                        console.log("Added to cart... ");
+                    }
+                })
+            }
+        </script>
+
+        <% divide = true; %>
+    <% } %>
+
     <% if (context?.options?.contact?.enabled) { %>
         <% if (divide) { %>
             <%- include('../utility/divider', { context: { orientation: "horizontal", text: "OR" } }) %>
