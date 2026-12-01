@@ -143,20 +143,44 @@
 
             await api.initialize();
 
-            let data = <%- JSON.stringify({ options: context.options.checkout }) %>;
+            let data = <%- JSON.stringify({ options: context.options.checkout?.options || {} }) %>;
 
             const checkoutContainer = document.querySelector("#checkout-element");
 
-            if (data?.options?.options?.cart) {
+            if (data?.options?.cart?.enabled) {
+                let quantityElement;
+                if (data?.options?.cart?.quantity) {
+                    quantityElement = await api.elements.element({
+                        api: "runeraven",
+                        element: "number-input",
+                        id: "quantity",
+                        content: 1,
+                        settings: {
+                            titleSettings: {
+                                title: "Quantity",
+                            },
+                            containerSettings: {
+                                classes: "mx-2"
+                            }
+                        }
+                    });
+                    checkoutContainer.appendChild(quantityElement);
+                }
+
                 await api.elements.element({
                     api: "bootstrap",
                     element: "button",
                     parent: checkoutContainer,
                     type: "button",
-                    className: "btn-primary btn-lg mb-3 me-2",
+                    className: "btn-primary mb-3 me-2",
                     HTML: `<i class="bi bi-cart-plus"></i> Add to Cart`,
                     callback: async (ps) => {
-                        console.log("Added to cart... ");
+                        let checkout = {
+                            provider: data?.options?.provider || {},
+                            payment: data?.options?.payment || {},
+                            ...(quantityElement ? { quantity: await api.elements.runeraven.getElementValue(quantityElement) } : {}),
+                        }
+                        console.log("Added to cart... ", checkout);
                     }
                 })
             }
