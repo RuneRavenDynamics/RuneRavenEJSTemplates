@@ -148,6 +148,89 @@
             const checkoutContainer = document.querySelector("#checkout-element");
 
             if (data?.options?.cart?.enabled) {
+                api.app.enablePageActionsBar();
+                
+                await api.elements.element({
+                    api: "bootstrap",
+                    element: "button",
+                    parent: api.app.actionBar,
+                    id: "cart-checkout-button",
+                    type: "button",
+                    className: "btn-outline-primary mb-3 me-2",
+                    HTML: `<i class="bi bi-cart3 me-1" aria-hidden="true"></i> View Cart`,
+                    callback: async (ps) => {
+
+                        let modalContent = document.createElement('div');
+
+                        await api.elements.element({
+                            api: "bootstrap",
+                            element: "modal",
+                            id: "checkout-modal",
+                            content: modalContent,
+                            fullScreen: true
+                        });
+                        
+                        let business = api.app.data.business;
+                        let providerAccount = await api.graph.get(data?.options?.provider?.id, data?.options?.provider?.type);
+
+                        let customer;
+                        if (api?.app?.data?.user?.info?.id) {
+                            customer = await api.graph.getNode(api.app.data.user, "siblings", { type: "customer" }) || null;
+                        }
+
+                        let pricing = {
+                            type: "itemized",
+                            items: Object.values(await api.app.user.getCart()),
+                            amount: 0,
+                            currency: "USD"
+                        };
+
+                        let checkoutOptions = {
+                            id: `cart-checkout`,
+                            content: {
+                                name: "Checkout",
+                                description: null,
+                                title: "Checkout",
+                                pricing
+                            },
+                            property: {
+                                default: null,
+                                element: {
+                                    element: 'checkout',
+                                    settings: {
+                                        titleSettings: {
+                                            show: false
+                                        },
+                                        contentSettings: {
+                                            element: "div"
+                                        },
+                                        pricingSettings: {},
+                                        financeSettings: {
+                                            provider: (providerAccount?.info?.type === 'stripeaccount') ? "stripe" : "square",
+                                            provideraccount: providerAccount,
+                                            customer: (customer?.info) ? customer : null
+                                        },
+                                        checkoutSettings: {
+                                            business,
+                                            header: true,
+                                            alert: false,
+                                            custom_fields: null,
+                                            customer: (customer?.info) ? false : true,
+                                            paymentmethod: true,
+                                            payment: true,
+                                            callback: null,
+                                            data: {}
+                                        }
+                                    }
+                                },
+                            },
+                            inherited: {}
+                        }
+                        let checkoutElement = await api.elements.runeraven.createElement(checkoutOptions);
+                        modalContent.appendChild(checkoutElement);
+                    }
+                })
+
                 let quantityElement;
                 if (data?.options?.cart?.quantity) {
                     quantityElement = await api.elements.element({
@@ -175,12 +258,42 @@
                     className: "btn-primary mb-3 me-2",
                     HTML: `<i class="bi bi-cart-plus"></i> Add to Cart`,
                     callback: async (ps) => {
-                        let checkout = {
-                            provider: data?.options?.provider || {},
-                            payment: data?.options?.payment || {},
-                            ...(quantityElement ? { quantity: await api.elements.runeraven.getElementValue(quantityElement) } : {}),
-                        }
-                        console.log("Added to cart... ", checkout);
+                        let item = {
+                            name: null,
+                            title: null,
+                            description: null,
+                            type: null,
+                            amount: null,
+                            currency: null,
+                        };
+
+                        if (data?.options?.payment?.object?.id) {
+                            let object = await api.graph.get(data?.options?.payment?.object?.id, data?.options?.payment?.object?.type);
+                            item = {
+                                id: object?.info?.uoid,
+                                name: object?.info?.name,
+                                title: object?.info?.name,
+                                description: object?.info?.description,
+                                type: object?.info?.[`${object.info.type}_settings`]?.pricing?.type,
+                                amount: object?.info?.[`${object.info.type}_settings`]?.pricing?.amount,
+                                ...(quantityElement ? { quantity: await api.elements.runeraven.getElementValue(quantityElement) } : { quantity: 1 }),
+                                currency: object?.info?.[`${object.info.type}_settings`]?.pricing?.currency,
+                            };
+                        } else {
+                            item = {
+                                id: `item-${Date.now()}`,
+                                name: data?.options?.payment?.name,
+                                title: data?.options?.payment?.title,
+                                description: data?.options?.payment?.description,
+                                type: data?.options?.payment?.pricing?.type,
+                                amount: data?.options?.payment?.pricing?.amount,
+                                ...(quantityElement ? { quantity: await api.elements.runeraven.getElementValue(quantityElement) } : { quantity: 1 }),
+                                currency: data?.options?.payment?.pricing?.currency,
+                            };
+                        };
+
+                        await api.app.user.addToCart(item)
+                        console.log("Added to cart... ", item);
                     }
                 })
             }

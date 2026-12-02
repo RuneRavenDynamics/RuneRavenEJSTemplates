@@ -28,11 +28,11 @@
         stripeaccount = await api.graph.get(data.options.provider.id, "stripeaccount");
         business = await api.graph.getNode(stripeaccount, "parents", { type: "business" });
       } else {
-        stripeaccount = await api.graph.getNode(api.tools.A.info.business, "children", { type: "stripeaccount" });
-        business = api.tools.A.info.business;
+        stripeaccount = await api.graph.getNode(api.app.data.business, "children", { type: "stripeaccount" });
+        business = api.app.data.business;
       }
 
-      const customer = await api.graph.getNode(api.tools.A.info.user, "siblings", { type: "customer" }) || null;
+      const customer = await api.graph.getNode(api.app.data.user, "siblings", { type: "customer" }) || null;
 
       if (!stripeaccount) {
           console.log("No Stripe account found for business.");

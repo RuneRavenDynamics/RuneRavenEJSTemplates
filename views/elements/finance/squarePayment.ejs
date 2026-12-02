@@ -28,11 +28,11 @@
         squareaccount = await api.graph.get(data.options.provider.id, "squareaccount");
         business = await api.graph.getNode(squareaccount, "parents", { type: "business" });
       } else {
-        squareaccount = await api.graph.getNode(api.tools.A.info.business, "children", { type: "squareaccount" });
-        business = api.tools.A.info.business;
+        squareaccount = await api.graph.getNode(api.app.data.business, "children", { type: "squareaccount" });
+        business = api.app.data.business;
       }
 
-      const customer = await api.graph.getNode(api.tools.A.info.user, "siblings", { type: "customer" }) || null;
+      const customer = await api.graph.getNode(api.app.data.user, "siblings", { type: "customer" }) || null;
 
       if (!squareaccount) {
           console.log("No Square account found for business.");
