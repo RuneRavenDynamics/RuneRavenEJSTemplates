@@ -35,7 +35,7 @@
         </div>
 
         <script type="application/json" id="application-data-element">
-            <%- JSON.stringify({ app, business, brand, page, data, user: session.user }) %>
+            <%- JSON.stringify({ app, business, brand, page, data, user: session?.user || null, session: session?.data || null }) %>
         </script>
 
 
