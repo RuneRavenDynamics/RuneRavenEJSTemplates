@@ -12,6 +12,18 @@
         });
     </script>
     <%- include('../heads/main.ejs') %>
+
+    <style>
+        .buffer-zone {
+            width: 100vw;
+            height: 350px;
+        }
+
+        .top-buffer-zone {
+            width: 100vw;
+            height: 80px;
+        }
+    </style>
 </head>
 <body id="<%= page.module.info.name ?? "default" %>-page">
 
@@ -56,11 +68,15 @@
                     <% } %>
                 <% } %>
 
+                <div class="top-buffer-zone"></div>
+
                 <div id="page-actions-bar" class="container-fluid py-2 d-flex justify-content-end w-100 d-none">
 
                 </div>
 
                 <%- body %>  <!-- ✅ Page content goes here -->
+
+                <div class="buffer-zone"></div>
             </div>
         </main>
         

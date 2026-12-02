@@ -169,6 +169,13 @@
                             content: modalContent,
                             fullScreen: true
                         });
+
+                        await api.elements.element({
+                            api: "bootstrap",
+                            element: "modal",
+                            id: "checkout-modal",
+                            action: "toggle",
+                        });
                         
                         let business = api.app.data.business;
                         let providerAccount = await api.graph.get(data?.options?.provider?.id, data?.options?.provider?.type);
@@ -294,6 +301,8 @@
 
                         await api.app.user.addToCart(item)
                         console.log("Added to cart... ", item);
+
+                        await api.tools.FLM.success("Item Added to Cart!", 5000);
                     }
                 })
             }
