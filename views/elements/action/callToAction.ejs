@@ -151,6 +151,19 @@
                 api.app.enablePageActionsBar();
                 
                 let cartButton;
+
+                let showCartCount = async () => {
+                    let cartCountElement = cartButton.querySelector('.cart-count-badge');
+                    let cart = await api.app.user.getCart();
+                    let cartCount = Object.values(cart)?.length || 0;
+                    if (cartCount) {
+                        cartCountElement.classList.remove('d-none');
+                        cartCountElement.innerHTML = cartCount;
+                    } else {
+                        cartCountElement.classList.add('d-none');
+                    }
+                }
+
                 cartButton = await api.elements.element({
                     api: "bootstrap",
                     element: "button",
@@ -216,15 +229,7 @@
                                         pricingSettings: {
                                             removeCallback: async (item) => {
                                                 await api.app.user.removeFromCart(item.id);
-                                                let cartCountElement = cartButton.querySelector('.cart-count-badge');
-                                                let cart = await api.app.user.getCart();
-                                                let cartCount = Object.values(cart)?.length || 0;
-                                                if (cartCount) {
-                                                    cartCountElement.classList.remove('d-none');
-                                                    cartCountElement.innerHTML = cartCount;
-                                                } else {
-                                                    cartCountElement.classList.add('d-none');
-                                                }
+                                                await showCartCount();
                                             }
                                         },
                                         financeSettings: {
@@ -251,7 +256,9 @@
                         let checkoutElement = await api.elements.runeraven.createElement(checkoutOptions);
                         modalContent.appendChild(checkoutElement);
                     }
-                })
+                });
+
+                await showCartCount();
 
                 let quantityElement;
                 if (data?.options?.cart?.quantity) {
@@ -316,15 +323,7 @@
 
                         await api.app.user.addToCart(item)
 
-                        let cartCountElement = cartButton.querySelector('.cart-count-badge');
-                        let cart = await api.app.user.getCart();
-                        let cartCount = Object.values(cart)?.length || 0;
-                        if (cartCount) {
-                            cartCountElement.classList.remove('d-none');
-                            cartCountElement.innerHTML = cartCount;
-                        } else {
-                            cartCountElement.classList.add('d-none');
-                        }
+                        await showCartCount();
                             
                         console.log("Added to cart... ", item);
                         await api.tools.FLM.success("Item Added to Cart!", 5000);
