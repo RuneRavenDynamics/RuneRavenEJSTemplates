@@ -173,6 +173,7 @@
                     className: "btn-outline-primary mb-3 me-2",
                     HTML: `<span class='cart-count-badge badge rounded-pill text-bg-danger fs-8 d-none'></span><i class="bi bi-cart3 me-1" aria-hidden="true"></i> View Cart`,
                     callback: async (ps) => {
+                        api.tools.LM.load(true);
 
                         let modalContent = document.createElement('div');
                         modalContent.className = "w-100 h-100";
@@ -255,6 +256,8 @@
                         }
                         let checkoutElement = await api.elements.runeraven.createElement(checkoutOptions);
                         modalContent.appendChild(checkoutElement);
+
+                        api.tools.LM.load(false);
                     }
                 });
 
@@ -287,6 +290,8 @@
                     className: "btn-primary mb-3 me-2",
                     HTML: `<i class="bi bi-cart-plus"></i> Add to Cart`,
                     callback: async (ps) => {
+                        api.tools.LM.load(true);
+
                         let item = {
                             name: null,
                             title: null,
@@ -324,7 +329,9 @@
                         await api.app.user.addToCart(item)
 
                         await showCartCount();
-                            
+                        
+                        api.tools.LM.load(false);
+
                         console.log("Added to cart... ", item);
                         await api.tools.FLM.success("Item Added to Cart!", 5000);
                     }
