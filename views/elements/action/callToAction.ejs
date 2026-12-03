@@ -150,17 +150,19 @@
             if (data?.options?.cart?.enabled) {
                 api.app.enablePageActionsBar();
                 
-                await api.elements.element({
+                let cartButton;
+                cartButton = await api.elements.element({
                     api: "bootstrap",
                     element: "button",
                     parent: api.app.actionBar,
                     id: "cart-checkout-button",
                     type: "button",
                     className: "btn-outline-primary mb-3 me-2",
-                    HTML: `<i class="bi bi-cart3 me-1" aria-hidden="true"></i> View Cart`,
+                    HTML: `<span class='cart-count-badge badge rounded-pill text-bg-danger fs-8 d-none'></span><i class="bi bi-cart3 me-1" aria-hidden="true"></i> View Cart`,
                     callback: async (ps) => {
 
                         let modalContent = document.createElement('div');
+                        modalContent.className = "w-100 h-100";
 
                         await api.elements.element({
                             api: "bootstrap",
@@ -211,7 +213,20 @@
                                         contentSettings: {
                                             element: "div"
                                         },
-                                        pricingSettings: {},
+                                        pricingSettings: {
+                                            removeCallback: async (item) => {
+                                                await api.app.user.removeFromCart(item.id);
+                                                let cartCountElement = cartButton.querySelector('.cart-count-badge');
+                                                let cart = await api.app.user.getCart();
+                                                let cartCount = Object.values(cart)?.length || 0;
+                                                if (cartCount) {
+                                                    cartCountElement.classList.remove('d-none');
+                                                    cartCountElement.innerHTML = cartCount;
+                                                } else {
+                                                    cartCountElement.classList.add('d-none');
+                                                }
+                                            }
+                                        },
                                         financeSettings: {
                                             provider: (providerAccount?.info?.type === 'stripeaccount') ? "stripe" : "square",
                                             provideraccount: providerAccount,
@@ -300,8 +315,18 @@
                         };
 
                         await api.app.user.addToCart(item)
-                        console.log("Added to cart... ", item);
 
+                        let cartCountElement = cartButton.querySelector('.cart-count-badge');
+                        let cart = await api.app.user.getCart();
+                        let cartCount = Object.values(cart)?.length || 0;
+                        if (cartCount) {
+                            cartCountElement.classList.remove('d-none');
+                            cartCountElement.innerHTML = cartCount;
+                        } else {
+                            cartCountElement.classList.add('d-none');
+                        }
+                            
+                        console.log("Added to cart... ", item);
                         await api.tools.FLM.success("Item Added to Cart!", 5000);
                     }
                 })
