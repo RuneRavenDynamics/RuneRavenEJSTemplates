@@ -88,7 +88,7 @@
             <% Object.entries(page.info.page_settings.content.dashboard.sections).forEach(([id, section]) => { %>
                 <div class="h-100 tab-pane fade" id="<%= id %>-tab-pane" role="tabpanel" aria-labelledby="<%= id %>-tab" tabindex="0">
                     <% if (section.template) { %>
-                        <%- include(`../../elements/account/${section.template}`); %>
+                        <%- include(`../../elements/account/${section.template}`, { context: section?.context || {} }); %>
                     <% } %>
                 </div>
             <% }) %>

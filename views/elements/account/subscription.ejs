@@ -46,6 +46,8 @@
 
     await api.initialize();
 
+    let data = <%- JSON.stringify({ options: context }) %>;
+
     async function reloadSubscriptions() {
         let customer = await api.graph.getNode(api.tools.A.info.user, "siblings", { type: "customer" });
 
@@ -199,13 +201,16 @@
                                     },
                                     objectSettings: {
                                         serviceSettings: {
-
+                                            ...data?.options?.serviceSettings || {}
                                         }
                                     },
                                     financeSettings: {
                                         provider: "stripe",
                                         provideraccount: stripeaccount,
                                         customer
+                                    },
+                                    summarySettings: {
+                                        promoCodes: data?.options?.promos || {}
                                     },
                                     checkoutSettings: {
                                         callback: async (checkoutOptions) => {
@@ -215,6 +220,7 @@
                                             let variation = checkoutOptions.checkout.variation;
                                             let owner = checkoutOptions.checkout.owner;
                                             let paymentMethod = checkoutOptions.checkout.paymentmethod.payment_method_id;
+                                            let pricing = checkoutOptions.checkout.basePricing;
 
                                             if (!owner) {
                                                 api.tools.LM.load(false);
@@ -258,7 +264,7 @@
                                                             variation: checkoutOptions.checkout.variationId
                                                         }
                                                     },
-                                                    pricing: variation?.settings?.pricing || subscriptionPlan.info.subscription_settings.pricing,
+                                                    pricing: pricing ? pricing : (variation?.settings?.pricing || subscriptionPlan.info.subscription_settings.pricing),
                                                     schedule: variation?.settings?.schedule || subscriptionPlan.info.subscription_settings.schedule,
                                                     charge: variation?.settings?.charge || subscriptionPlan.info.subscription_settings.charge,
                                                     retries: variation?.settings?.retries || subscriptionPlan.info.subscription_settings.retries,
