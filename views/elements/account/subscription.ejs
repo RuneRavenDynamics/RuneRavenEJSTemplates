@@ -210,6 +210,7 @@
                                         customer
                                     },
                                     summarySettings: {
+                                        ...(data?.options?.promos ? { promo: true } : {} ),
                                         promoCodes: data?.options?.promos || {}
                                     },
                                     checkoutSettings: {
