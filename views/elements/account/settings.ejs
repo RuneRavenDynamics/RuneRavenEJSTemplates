@@ -27,6 +27,10 @@
 
     formContainer.innerHTML = ``;
 
+    if (api.app?.user?.session?.settings?.theme) {
+        document.documentElement.setAttribute('data-bs-theme', api.app.user.session.settings.theme);
+    }
+
     let basicSettingsForm = await api.elements.element({
         api: "runeraven",
         element: "object",
