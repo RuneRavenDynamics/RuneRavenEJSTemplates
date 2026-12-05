@@ -33,7 +33,7 @@
         id: "basic_account_settings",
         content: {
             notifications: api.app?.serviceworker?.pushSubscription ? true : false,
-            theme: document.documentElement.getAttribute('data-bs-theme') || 'light'
+            theme: api.app?.user?.session?.settings?.theme || document.documentElement.getAttribute('data-bs-theme') || 'light'
         },
         property: {
             properties: {
@@ -67,6 +67,9 @@
                             inputSettings: {
                                 events: {
                                     change: async (params) => {
+                                        await api.app.user.updateSettings({
+                                            theme: params.element.value
+                                        })
                                         document.documentElement.setAttribute('data-bs-theme', params.element.value);
                                     }
                                 }
