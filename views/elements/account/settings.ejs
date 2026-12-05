@@ -67,10 +67,10 @@
                             inputSettings: {
                                 events: {
                                     change: async (params) => {
+                                        document.documentElement.setAttribute('data-bs-theme', params.element.value);
                                         await api.app.user.updateSettings({
                                             theme: params.element.value
                                         })
-                                        document.documentElement.setAttribute('data-bs-theme', params.element.value);
                                     }
                                 }
                             },
