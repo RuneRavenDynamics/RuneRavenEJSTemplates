@@ -23,7 +23,9 @@
     %>
 
     <% if (isIconImage) { %>
-        <% if (originalName === "favicon.ico") { %>
+        <% if (originalName.startsWith("apple-touch-startup-image-") && file?.startupMedia) { %>
+            <link rel="apple-touch-startup-image" href="<%= url %>" media="<%= file.startupMedia %>">
+        <% } else if (originalName === "favicon.ico") { %>
             <link rel="icon" href="<%= url %>">
             <link rel="shortcut icon" href="<%= url %>">
         <% } else if (originalName.includes("apple-touch-icon")) { %>
