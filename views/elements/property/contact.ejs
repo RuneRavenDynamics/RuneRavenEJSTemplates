@@ -131,7 +131,7 @@
                     <div>
                         <h6 class="mb-0">Phone</h6>
                         <% if (object.info && object.info.contact && object.info.contact.phone && object.info.contact.phone.primary) { %>
-                        <p class="mb-0"><a href="tel:<%= object.info.contact.phone.primary %>" class="text-white text-decoration-none">
+                        <p class="mb-0"><a href="tel:<%= object.info.contact.phone.primary %>" class="text-white text-decoration-none runeraven-analytic-element" data-cta-type="phone" data-cta-phone="<%= object.info.contact.phone.primary %>">
                             <%= object.info.contact.phone.primary %>
                         </a></p>
                         <% } else { %>
@@ -148,7 +148,7 @@
                     <div>
                         <h6 class="mb-0">Email</h6>
                         <% if (object.info && object.info.contact && object.info.contact.email && object.info.contact.email.primary) { %>
-                        <p class="mb-0"><a href="mailto:<%= object.info.contact.email.primary %>" class="text-white text-decoration-none">
+                        <p class="mb-0"><a href="mailto:<%= object.info.contact.email.primary %>" class="text-white text-decoration-none runeraven-analytic-element" data-cta-type="email" data-cta-email="<%= object.info.contact.email.primary %>">
                             <%= object.info.contact.email.primary %>
                         </a></p>
                         <% } else { %>
@@ -206,7 +206,7 @@
                         for (let platform in object.info.social) {
                             let url = object.info.social[platform];
                             if (url) { %>
-                    <a href="<%= url %>" class="social-icon" target="_blank">
+                    <a href="<%= url %>" class="social-icon runeraven-analytic-element" data-cta-type="social" data-cta-url="<%= url %>" target="_blank">
                         <i class="fab fa-<%= platform %>"></i>
                     </a>
                     <% } } } else { %>
@@ -281,6 +281,11 @@
       api.tools.LM.load(true);
       api.tools.RM.setHost(window.location.host);
       await api.tools.RM.send('contact/form', 'POST', formObject, true);
+      await api.app.analytics.form({
+        data: {
+            formType: "contact",
+        }
+      })
       api.tools.LM.load(false);
       form.reset();
       alert('Your message has been sent. We will get back to you shortly!');

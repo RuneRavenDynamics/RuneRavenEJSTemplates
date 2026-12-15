@@ -154,10 +154,10 @@
                             <h5 class="card-title"><i class="bi bi-telephone-fill me-2"></i> Contact Us</h5>
                             <hr>
                             <% if (object.info.contact.phone && object.info.contact.phone.primary) { %>
-                                <p><i class="bi bi-phone me-2"></i> <strong>Phone:</strong> <a href="tel:<%= object.info.contact.phone.primary %>" class="text-primary text-decoration-none"><%= object.info.contact.phone.primary %></a></p>
+                                <p><i class="bi bi-phone me-2"></i> <strong>Phone:</strong> <a href="tel:<%= object.info.contact.phone.primary %>" class="text-primary text-decoration-none runeraven-analytic-element" data-cta-type="phone" data-cta-phone="<%= object.info.contact.phone.primary %>"><%= object.info.contact.phone.primary %></a></p>
                             <% } %>
                             <% if (object.info.contact.email && object.info.contact.email.primary) { %>
-                                <p><i class="bi bi-envelope me-2"></i> <strong>Email:</strong> <a href="mailto:<%= object.info.contact.email.primary %>" class="text-primary text-decoration-none"><%= object.info.contact.email.primary %></a></p>
+                                <p><i class="bi bi-envelope me-2"></i> <strong>Email:</strong> <a href="mailto:<%= object.info.contact.email.primary %>" class="text-primary text-decoration-none runeraven-analytic-element" data-cta-type="email" data-cta-email="<%= object.info.contact.email.primary %>"><%= object.info.contact.email.primary %></a></p>
                             <% } %>
                         </div>
                     </div>
@@ -174,7 +174,7 @@
                             <div class="d-flex flex-wrap">
                                 <% for (let platform in object.info.social) { 
                                     if (object.info.social[platform]) { %>
-                                    <a href="<%= object.info.social[platform] %>" target="_blank" class="btn btn-outline-primary btn-sm me-2 mb-2">
+                                    <a href="<%= object.info.social[platform] %>" target="_blank" class="btn btn-outline-primary btn-sm me-2 mb-2 runeraven-analytic-element" data-cta-type="social" data-cta-url="<%= object.info.social[platform] %>">
                                         <i class="bi bi-<%= platform.toLowerCase() %>"></i> <%= platform.charAt(0).toUpperCase() + platform.slice(1) %>
                                     </a>
                                 <% } } %>

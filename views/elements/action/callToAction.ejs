@@ -361,7 +361,7 @@
                 <div>
                     <h6 class="mb-0">Phone</h6>
                     <% if (contact?.phone) { %>
-                    <p class="mb-0"><a href="tel:<%= contact.phone %>" class="text-white text-decoration-none">
+                    <p class="mb-0"><a href="tel:<%= contact.phone %>" class="text-white text-decoration-none runeraven-analytic-element" data-cta-type="phone" data-cta-phone="<%= contact.phone %>">
                         <%= contact.phone %>
                     </a></p>
                     <% } else { %>
@@ -378,7 +378,7 @@
                 <div>
                     <h6 class="mb-0">Email</h6>
                     <% if (contact?.email) { %>
-                    <p class="mb-0"><a href="mailto:<%= contact.email %>" class="text-white text-decoration-none">
+                    <p class="mb-0"><a href="mailto:<%= contact.email %>" class="text-white text-decoration-none runeraven-analytic-element" data-cta-type="email" data-cta-email="<%= contact.email %>">
                         <%= contact.email %>
                     </a></p>
                     <% } else { %>
@@ -447,7 +447,8 @@
         %>
         <a
             href="<%= ctaUrl %>"
-            class="btn btn-primary btn-lg"
+            class="btn btn-primary btn-lg runeraven-analytic-element"
+            data-cta-type="link" data-cta-url="<%= ctaUrl %>" data-cta-text="<%= ctaText %>"
             <% if (isExternal) { %> target="_blank" rel="noopener noreferrer" <% } %>>
             <i class="fa-solid fa-paper-plane me-2"></i><%= ctaText %>
         </a>
