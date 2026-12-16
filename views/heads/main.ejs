@@ -122,6 +122,12 @@
 </style>
 
 
+<% for (const markup of Object.values(app?.info?.data?.metadata ?? {})) { %>
+    <% if (typeof markup === "string" && markup.trim()) { %>
+        <%- markup %>
+    <% } %>
+<% } %>
+
 <!-- 
 
 <meta name="google-adsense-account" content="ca-pub-1348474591800119">
