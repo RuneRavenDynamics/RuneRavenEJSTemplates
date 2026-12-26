@@ -17,10 +17,10 @@
             brand,
             page,
             data,
-            user: session?.user || null,
+            user: session?.user || {},
             session: {
                 ...(session?.data || {}),
-                id: session?.id || null
+                id: session?.id || ""
             }
         }) %>
     </script>
